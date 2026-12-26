@@ -1,5 +1,13 @@
 # Sideloop setup
 
+## Apps already installed by another tool
+
+Sideloop uses one Apple account for all apps. **Recheck** reads matching profiles from the device and can show an expiry from a different signing team. It does not confirm that Sideloop can renew the installed copy.
+
+Before signing, check which team installed the app and back up any data you need. AltServer includes the team ID in the app identifier. Switching teams can install a separate copy with separate data. Even with the original account, AltServer can revoke an existing development certificate if it lacks the corresponding private key. Other apps signed with that certificate may stop opening.
+
+To keep the existing setup, use the original tool and signing account for renewals. Keep automatic checks off in Sideloop until you have planned the switch.
+
 ## First use
 
 1. Start the app and open its web UI as a Home Assistant administrator. Use a secure HTTPS connection to Home Assistant. Set a unique Sideloop password and keep it separate from your Apple password.
