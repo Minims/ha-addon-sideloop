@@ -20,10 +20,14 @@ index 7fbd8e9..d2a2e53 100755
 -fi
 -
  hint=""
-@@ -305,6 +297,15 @@ if grep -qE "$SIGNIN_ERROR" "$out"; then
+@@ -305,6 +297,19 @@ if grep -qE "$SIGNIN_ERROR" "$out"; then
    hint="Apple refused the sign-in"
 +  if grep -Fq 'AltServer.Localized (-20970)' "$out"; then
 +    hint+=" (-20970): stop retries and check Apple account access; this can also be a client issue"
++  elif grep -Fq 'AltServer.Localized (-29004)' "$out"; then
++    hint="Apple rejected Anisette data (-29004). Stop retries and check the Anisette service."
++  elif grep -Fq 'AltServer.Localized (-22421)' "$out"; then
++    hint="Apple rejected Anisette data (-22421). Stop retries and check the Anisette service."
 +  fi
    echo $(( $(read_signin_fails) + 1 )) > "$SIGNIN_FAILS"
 +elif (( rc == 0 )) && stamp_success; then

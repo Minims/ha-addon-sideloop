@@ -1,0 +1,80 @@
+--- a/upstream_repo/AltServer/AltServerApp.cpp
++++ b/upstream_repo/AltServer/AltServerApp.cpp
+@@ -454,33 +454,2 @@
+     return this->_InstallApplication(filepath, installDevice, appleID, password)
+-    .then([=](pplx::task<std::shared_ptr<Application>> task) -> pplx::task<std::shared_ptr<Application>> {
+-        try
+-        {
+-            auto application = task.get();
+-            return pplx::create_task([application]() {
+-                return application;
+-            });
+-        }
+-        catch (APIError& error)
+-        {
+-            if ((APIErrorCode)error.code() == APIErrorCode::InvalidAnisetteData)
+-            {
+-                // Our attempt to re-provision the device as a Mac failed, so reset provisioning and try one more time.
+-                // This appears to happen when iCloud is running simultaneously, and just happens to provision device at same time as AltServer.
+-                AnisetteDataManager::instance()->ResetProvisioning();
+-
+-                this->ShowNotification("Registering PC with Apple...", "This may take a few seconds.");
+-
+-                // Provisioning device can fail if attempted too soon after previous attempt.
+-                // As a hack around this, we wait a bit before trying again.
+-                // 10-11 seconds appears to be too short, so wait for 12 seconds instead.
+-                Sleep(12000);
+-
+-                return this->_InstallApplication(filepath, installDevice, appleID, password);
+-            }
+-            else
+-            {
+-                throw;
+-            }
+-        }
+-    })
+     .then([=](pplx::task<std::shared_ptr<Application>> task) -> std::shared_ptr<Application> {
+@@ -511,7 +480,2 @@
+         {
+-            if ((APIErrorCode)error.code() == APIErrorCode::InvalidAnisetteData)
+-            {
+-                AnisetteDataManager::instance()->ResetProvisioning();
+-            }
+-
+             this->ShowErrorAlert(error, localizedFailure);
+@@ -660,25 +624,3 @@
+
+-            try
+-            {
+-                auto application = task.get();
+-                return application;
+-            }
+-            catch (LocalizedError& error)
+-            {
+-                if (error.code() == -22421)
+-                {
+-                    // Don't know what API call returns this error code, so assume any LocalizedError with -22421 error code
+-                    // means invalid anisette data, then throw the correct APIError.
+-                    throw APIError(APIErrorCode::InvalidAnisetteData);
+-                }
+-                else if (error.code() == -29004)
+-                {
+-                    // Same with -29004, "Environment Mismatch"
+-                    throw APIError(APIErrorCode::InvalidAnisetteData);
+-                }
+-                else
+-                {
+-                    throw;
+-                }
+-            }
++            return task.get();
+          });
+--- a/upstream_repo/AltSign/AppleAPI+Authentication.cpp
++++ b/upstream_repo/AltSign/AppleAPI+Authentication.cpp
+@@ -1541,3 +1541,5 @@
+                 case 0: return dictionary;
+-                case -29004: throw APIError(APIErrorCode::InvalidAnisetteData);
++                case -22421:
++                case -29004:
++                    throw LocalizedError((int)resultCode, "Apple rejected Anisette data (" + std::to_string(resultCode) + ").");
+                 default:

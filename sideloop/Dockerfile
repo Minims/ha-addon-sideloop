@@ -1,13 +1,15 @@
 FROM ghcr.io/nyamisty/altserver_builder_alpine_aarch64 AS builder
 RUN git clone https://github.com/filippofinke/sideloop.git /sideloop \
     && git -C /sideloop checkout 3fcbd6c296c12c5976592f7f8321c6e10426a99d
-COPY client-name.patch /tmp/
+COPY client-name.patch anisette.patch /tmp/
 RUN git clone --recursive --depth 1 --shallow-submodules -b ng-2026-11-05 \
         https://github.com/jaakkopalvaila/AltServer-Linux /src \
     && cd /src && test "$(git rev-parse HEAD)" = 8ab21362e47e7d24e18f54ad8a39a4400cf97ebe \
     && git apply /sideloop/altserver/*.patch \
-    && git apply --ignore-space-change /tmp/client-name.patch \
+    && sed -i 's/[[:space:]]*$//' upstream_repo/AltServer/AltServerApp.cpp \
+    && git apply --ignore-space-change /tmp/client-name.patch /tmp/anisette.patch \
     && mkdir build && cd build && make -f ../Makefile -j2 \
+    && test "$(grep -c 'ResetProvisioning(' AltServer_patched/AltServerApp.cpp)" = 0 \
     && cp AltServer-* /AltServer
 
 COPY ingress.patch signin.patch /tmp/

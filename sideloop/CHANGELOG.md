@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- Remove the Windows iTunes recovery step and its extra sign-in attempt on Linux.
+- Preserve the original Anisette error code (`-29004` or `-22421`) in the signing result and count the refusal towards the automatic pause.
+
 ## 0.1.2
 
 - Identify Sideloop by name in Apple sign-in requests for compatibility with the reported December 25 change.

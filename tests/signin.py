@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as tmp:
         "idevice_id": "echo phone",
         "ideviceinfo": "exit 0",
         "ideviceprovision": "exit 1",
-        "AltServer": "echo 'Error: com.rileytestut.AltServer.Localized (-20970).' >&2",
+        "AltServer": 'echo "Error: com.rileytestut.AltServer.Localized ($TEST_CODE)." >&2',
     }.items():
         tool = data / name
         tool.write_text("#!/bin/sh\n" + body + "\n")
@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as tmp:
     cmd = ["refresh.sh", "--app", "demo", "--device", "phone"]
     state = data / "state"
     state.mkdir()
-    (state / "signin_failures").write_text("2\n")
+    env["TEST_CODE"] = "-20970"
     master, slave = pty.openpty()
     try:
         run = subprocess.run(cmd + ["--force"], env=env, stdin=slave, stdout=slave,
@@ -35,9 +35,16 @@ with tempfile.TemporaryDirectory() as tmp:
         output = os.read(master, 8192).decode()
         assert run.returncode == 1 and "Apple refused the sign-in" in output, output
         assert "-20970" in (state / "refresh.log").read_text()
-        assert (state / "signin_failures").read_text().strip() == "3"
+        assert (state / "signin_failures").read_text().strip() == "1"
     finally:
         os.close(slave)
         os.close(master)
+    for code in ("-29004", "-22421"):
+        env["TEST_CODE"] = code
+        failure = subprocess.run(cmd, env=env, text=True, capture_output=True, timeout=10)
+        assert failure.returncode == 1, failure
+        last_run = (app / "state/phone/last_run").read_text()
+        assert code in last_run and "Anisette" in last_run, last_run
+    assert (state / "signin_failures").read_text().strip() == "3"
     paused = subprocess.check_output(cmd, env=env, text=True, timeout=10)
     assert "automatic runs are paused" in paused, paused

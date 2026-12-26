@@ -23,6 +23,10 @@ Stop signing and turn off automatic checks. Verify your Apple account at [accoun
 
 Sideloop pauses automatic signing after three detected Apple sign-in refusals across apps. Manual signing can still submit credentials. A successful refresh clears the refusal counter. The consecutive failures shown for an individual app include other kinds of failures too.
 
+## Anisette errors
+
+If you see `-29004` or `-22421`, stop manual retries and turn off automatic checks. Check **Activity** and the Anisette service status. A reachable service can still return data Apple rejects. Version 0.1.3 preserves the original error instead of trying to reset iTunes files on Windows. The app keeps the existing Anisette identity and USB pairing records. An error alone does not mean that an installed app has expired.
+
 ## Access and backups
 
 - Only Home Assistant Supervisor can reach the Ingress listener on TCP 19871. Keep TCP 19871 and local port 27015 free. Access is intended for administrators.

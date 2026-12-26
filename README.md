@@ -33,5 +33,5 @@ For local builds, copy the `sideloop` directory to `/addons/sideloop` and remove
 
 - Home Assistant packaging is available under the [MIT license](LICENSE).
 - [Sideloop and its icon](https://github.com/filippofinke/sideloop/tree/3fcbd6c296c12c5976592f7f8321c6e10426a99d) © 2026 Filippo Finke, [MIT](sideloop/LICENSE.sideloop). The [Ingress patch](sideloop/ingress.patch) adapts the server and upload paths.
-- [AltServer-Linux source](https://github.com/jaakkopalvaila/AltServer-Linux/tree/8ab21362e47e7d24e18f54ad8a39a4400cf97ebe) (AGPL-3.0) is built with [Sideloop's patches](https://github.com/filippofinke/sideloop/tree/3fcbd6c296c12c5976592f7f8321c6e10426a99d/altserver) and the [Sideloop client name](sideloop/client-name.patch) using the [Dockerfile](sideloop/Dockerfile).
+- [AltServer-Linux source](https://github.com/jaakkopalvaila/AltServer-Linux/tree/8ab21362e47e7d24e18f54ad8a39a4400cf97ebe) (AGPL-3.0) is built with [Sideloop's patches](https://github.com/filippofinke/sideloop/tree/3fcbd6c296c12c5976592f7f8321c6e10426a99d/altserver) plus our [client name](sideloop/client-name.patch) and [Linux error handling](sideloop/anisette.patch) changes using the [Dockerfile](sideloop/Dockerfile).
 - [netmuxd v0.4.3 source](https://github.com/jkcoxson/netmuxd/tree/v0.4.3) (LGPL-2.1).
