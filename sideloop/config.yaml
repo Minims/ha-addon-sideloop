@@ -1,0 +1,24 @@
+---
+name: Sideloop
+version: "0.1.0"
+slug: sideloop
+description: Install and refresh signed iOS apps over Wi-Fi after USB pairing.
+url: https://github.com/Minims/ha-addon-sideloop
+arch:
+  - aarch64
+image: ghcr.io/minims/ha-addon-sideloop
+stage: experimental
+startup: application
+boot: auto
+host_network: true
+usb: true
+udev: true
+ingress: true
+ingress_port: 19871
+ingress_stream: true
+panel_icon: mdi:cellphone-arrow-down
+panel_admin: true
+watchdog: "http://[HOST]:19871/api/health"
+backup: cold
+options: {}
+schema: {}

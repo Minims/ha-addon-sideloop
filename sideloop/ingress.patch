@@ -1,0 +1,42 @@
+--- a/sideloop/__main__.py
++++ b/sideloop/__main__.py
+@@ -1,4 +1,7 @@
++import os
++import shutil
+ import threading
++from socketserver import ThreadingUnixStreamServer
+
+-from .config import DATA, MUX, PORT, STATE
++from .config import DATA, MUX, STATE
+ from .devices import Health, Muxers
+@@ -6,3 +9,3 @@
+ from .log import log
+-from .server import App, Server, handler
++from .server import App, handler
+ from .watcher import Watcher
+@@ -18,3 +21,3 @@
+
+-    log(f"sideloop ({MUX} mux) on :{PORT}, data in {DATA}")
++    log(f"sideloop ({MUX} mux) via Home Assistant Ingress, data in {DATA}")
+     if muxers:
+@@ -23,3 +26,7 @@
+     threading.Thread(target=watcher.loop, daemon=True).start()
+-    Server(("0.0.0.0", PORT), handler(App(jobs, health, muxers))).serve_forever()
++    path = "/run/sideloop.sock"
++    with ThreadingUnixStreamServer(path, handler(App(jobs, health, muxers))) as server:
++        shutil.chown(path, group="www-data")
++        os.chmod(path, 0o660)
++        server.serve_forever()
+
+--- a/sideloop/index.html
++++ b/sideloop/index.html
+@@ -201,3 +201,3 @@
+   if (o.json !== undefined) { o.method = o.method || "POST"; o.body = JSON.stringify(o.json); o.headers["Content-Type"] = "application/json"; delete o.json; }
+-  const r = await fetch(path, o);
++  const r = await fetch("." + path, o);
+   const data = await r.json().catch(() => ({}));
+@@ -579,3 +579,3 @@
+   const x = new XMLHttpRequest();
+-  x.open("PUT", "/api/ipa"); x.setRequestHeader("X-Requested-With", "sideloop");
++  x.open("POST", "./api/ipa"); x.setRequestHeader("X-Requested-With", "sideloop");
+   x.upload.onprogress = e => { if (e.lengthComputable) { bar.style.width = (e.loaded/e.total*100) + "%"; txt.textContent = `Uploading… ${Math.round(e.loaded/e.total*100)}%`; } };
