@@ -2,6 +2,7 @@
 
 ## 0.1.5
 
+- Update manually. Disable automatic signing first. The first sign-in uses separate Anisette storage and may require a new verification code. The old state, pairing records and sign-in pause are preserved.
 - Use the [iLoader 2.4.7 fallback](https://github.com/nab138/isideload/commit/629759e29850991b7af3874f7d3ea26a006b0b4f) in the Apple sign-in and 2FA HTTP headers when Anisette supplies an empty serial or `0`. Keep any other supplied value.
 
 ## 0.1.4

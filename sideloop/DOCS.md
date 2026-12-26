@@ -35,7 +35,9 @@ A pause message records a skipped check. It does not submit credentials again. *
 
 ## Anisette errors
 
-If you see `-29004` or `-22421`, stop manual retries and turn off automatic checks. Check **Activity** and the Anisette service status. A reachable service can still return data Apple rejects. Version 0.1.3 preserves the original error instead of trying to reset iTunes files on Windows. The app keeps the existing Anisette identity and USB pairing records. An error alone does not mean that an installed app has expired.
+If you see `-29004` or `-22421`, stop manual retries and turn off automatic checks. Check **Activity** and the Anisette service status. A reachable service can still return data Apple rejects. An error alone does not mean that an installed app has expired.
+
+Before upgrading to 0.1.5, turn off **Settings → Re-signing → Automatic** in Sideloop. Install the update manually in Home Assistant. The first sign-in may ask for a new verification code. AltServer keeps the new state under `/data/.config/sideloop-v2/AltServer/anisette-v3` across restarts. The previous directory `/data/.config/AltServer/anisette-v3` remains available for rollback. The update keeps the sign-in pause and USB pairing records.
 
 ## Access and backups
 

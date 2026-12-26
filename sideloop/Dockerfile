@@ -48,6 +48,7 @@ RUN chmod 0755 /usr/local/bin/run.sh && nginx -t \
     && grep -aFq 'X-Apple-Client-App-Name' /usr/local/bin/AltServer \
     && grep -aFq 'Sideloop' /usr/local/bin/AltServer \
     && grep -aFq 'C02000000000' /usr/local/bin/AltServer
-ENV XDG_CONFIG_HOME=/data/.config PYTHONPATH=/opt PYTHONUNBUFFERED=1
+# Keep the previous Anisette state available for rollback across the header change.
+ENV XDG_CONFIG_HOME=/data/.config/sideloop-v2 PYTHONPATH=/opt PYTHONUNBUFFERED=1
 WORKDIR /data
 CMD ["/usr/local/bin/run.sh"]

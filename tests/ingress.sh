@@ -31,6 +31,13 @@ ingress() {
 
 start
 docker exec "$app" touch /var/lib/lockdown/test-pairing
+docker exec "$app" sh -ec '
+    test "$XDG_CONFIG_HOME" = /data/.config/sideloop-v2
+    mkdir -p /data/.config/AltServer/anisette-v3 "$XDG_CONFIG_HOME/AltServer/anisette-v3"
+    echo old > /data/.config/AltServer/anisette-v3/test
+    echo new > "$XDG_CONFIG_HOME/AltServer/anisette-v3/test"
+    echo 3 > /data/state/signin_failures
+'
 ingress <<'CHECK'
 url=http://172.30.32.3:19871
 curl -fsS "$url/api/health"
@@ -56,6 +63,11 @@ CHECK
 docker rm -f "$app"
 start
 docker exec "$app" test -f /data/lockdown/test-pairing
+docker exec "$app" sh -ec '
+    grep -qx old /data/.config/AltServer/anisette-v3/test
+    grep -qx new "$XDG_CONFIG_HOME/AltServer/anisette-v3/test"
+    grep -qx 3 /data/state/signin_failures
+'
 ingress <<'CHECK'
 curl -fsS http://172.30.32.3:19871/api/auth | grep -q '"has_password": true'
 CHECK
