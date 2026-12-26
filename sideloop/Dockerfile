@@ -6,7 +6,8 @@ RUN git clone --recursive --depth 1 --shallow-submodules -b ng-2026-11-05 \
         https://github.com/jaakkopalvaila/AltServer-Linux /src \
     && cd /src && test "$(git rev-parse HEAD)" = 8ab21362e47e7d24e18f54ad8a39a4400cf97ebe \
     && git apply /sideloop/altserver/*.patch \
-    && sed -i 's/[[:space:]]*$//' upstream_repo/AltServer/AltServerApp.cpp \
+    && sed -i '/AltServerApp::InstallApplication(/,/AltServerApp::PrepareDevice(/s/[[:space:]]*$//' \
+        upstream_repo/AltServer/AltServerApp.cpp \
     && git apply --ignore-space-change /tmp/client-name.patch /tmp/anisette.patch \
     && mkdir build && cd build && make -f ../Makefile -j2 \
     && test "$(grep -c 'ResetProvisioning(' AltServer_patched/AltServerApp.cpp)" = 0 \
