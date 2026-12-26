@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Identify Sideloop by name in Apple sign-in requests for compatibility with the reported December 25 change.
+- Explain that `-20970` can occur with valid credentials.
+
 ## 0.1.1
 
 - Report Apple sign-in errors during manual signing, including code `-20970`.

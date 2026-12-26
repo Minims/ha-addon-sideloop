@@ -1,10 +1,12 @@
 FROM ghcr.io/nyamisty/altserver_builder_alpine_aarch64 AS builder
 RUN git clone https://github.com/filippofinke/sideloop.git /sideloop \
     && git -C /sideloop checkout 3fcbd6c296c12c5976592f7f8321c6e10426a99d
+COPY client-name.patch /tmp/
 RUN git clone --recursive --depth 1 --shallow-submodules -b ng-2026-11-05 \
         https://github.com/jaakkopalvaila/AltServer-Linux /src \
     && cd /src && test "$(git rev-parse HEAD)" = 8ab21362e47e7d24e18f54ad8a39a4400cf97ebe \
     && git apply /sideloop/altserver/*.patch \
+    && git apply --ignore-space-change /tmp/client-name.patch \
     && mkdir build && cd build && make -f ../Makefile -j2 \
     && cp AltServer-* /AltServer
 
@@ -37,7 +39,9 @@ COPY --from=builder /sideloop/sideloop/ /opt/sideloop/
 COPY --from=builder /sideloop/LICENSE /opt/sideloop/LICENSE
 COPY ingress.conf /etc/nginx/conf.d/sideloop.conf
 COPY run.sh /usr/local/bin/
-RUN chmod 0755 /usr/local/bin/run.sh && nginx -t
+RUN chmod 0755 /usr/local/bin/run.sh && nginx -t \
+    && grep -aFq 'X-Apple-Client-App-Name' /usr/local/bin/AltServer \
+    && grep -aFq 'Sideloop' /usr/local/bin/AltServer
 ENV XDG_CONFIG_HOME=/data/.config PYTHONPATH=/opt PYTHONUNBUFFERED=1
 WORKDIR /data
 CMD ["/usr/local/bin/run.sh"]

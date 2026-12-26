@@ -17,6 +17,8 @@ Check **Activity** for failures. The Home Assistant watchdog checks web availabi
 
 ## Apple sign-in error `-20970`
 
+Apple can return this error even with the correct password. [SideInstaller reported a change on December 25](https://github.com/FrizzleM/SideInstaller/blob/main/CHANGELOG.md) affecting clients that omit their name. Version 0.1.2 identifies the client as Sideloop.
+
 Stop signing and turn off automatic checks. Verify your Apple account at [account.apple.com](https://account.apple.com/). If the account is locked, follow [Apple’s recovery instructions](https://support.apple.com/en-us/102640). Once you have confirmed access, re-enter the email address and regular password in Sideloop, save and try **Sign** once for a single app. Re-enable automatic checks only after success.
 
 Sideloop pauses automatic signing after three detected Apple sign-in refusals across apps. Manual signing can still submit credentials. A successful refresh clears the refusal counter. The consecutive failures shown for an individual app include other kinds of failures too.

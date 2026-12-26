@@ -23,7 +23,7 @@ index 7fbd8e9..d2a2e53 100755
 @@ -305,6 +297,15 @@ if grep -qE "$SIGNIN_ERROR" "$out"; then
    hint="Apple refused the sign-in"
 +  if grep -Fq 'AltServer.Localized (-20970)' "$out"; then
-+    hint+=" (-20970): check the Apple ID and regular password before retrying"
++    hint+=" (-20970): stop retries and check Apple account access; this can also be a client issue"
 +  fi
    echo $(( $(read_signin_fails) + 1 )) > "$SIGNIN_FAILS"
 +elif (( rc == 0 )) && stamp_success; then

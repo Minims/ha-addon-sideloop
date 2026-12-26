@@ -1,0 +1,6 @@
+--- a/upstream_repo/AltSign/AppleAPI+Authentication.cpp
++++ b/upstream_repo/AltSign/AppleAPI+Authentication.cpp
+@@ -1441,2 +1441,3 @@
+         {L"Accept", L"*/*"},
++		{L"X-Apple-Client-App-Name", L"Sideloop"},
+         {L"User-Agent", WideStringFromString(GSAUserAgent())}

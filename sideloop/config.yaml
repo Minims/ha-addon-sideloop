@@ -1,6 +1,6 @@
 ---
 name: Sideloop
-version: "0.1.1"
+version: "0.1.2"
 slug: sideloop
 description: Install and refresh signed iOS apps over Wi-Fi after USB pairing.
 url: https://github.com/Minims/ha-addon-sideloop
