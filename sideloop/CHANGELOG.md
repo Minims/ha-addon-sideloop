@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- Send the existing Anisette serial field as an HTTP header for Apple sign-in and two-factor authentication. This addresses a possible cause of `-29004` while keeping the saved identity.
+
 ## 0.1.3
 
 - Remove the Windows iTunes recovery step and its extra sign-in attempt on Linux.

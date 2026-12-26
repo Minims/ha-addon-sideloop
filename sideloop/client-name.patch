@@ -1,6 +1,11 @@
 --- a/upstream_repo/AltSign/AppleAPI+Authentication.cpp
 +++ b/upstream_repo/AltSign/AppleAPI+Authentication.cpp
-@@ -1441,2 +1441,3 @@
+@@ -936,2 +936,3 @@
+             {L"X-Mme-Device-Id", WideStringFromString(anisetteData->deviceUniqueIdentifier()) },
++			{L"X-Apple-I-SRL-NO", WideStringFromString(anisetteData->deviceSerialNumber()) },
+             {L"X-Mme-Client-Info", WideStringFromString(anisetteData->deviceDescription()) },
+@@ -1441,2 +1442,4 @@
          {L"Accept", L"*/*"},
 +		{L"X-Apple-Client-App-Name", L"Sideloop"},
++		{L"X-Apple-I-SRL-NO", WideStringFromString(anisetteData->deviceSerialNumber())},
          {L"User-Agent", WideStringFromString(GSAUserAgent())}

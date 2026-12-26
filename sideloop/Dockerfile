@@ -11,6 +11,8 @@ RUN git clone --recursive --depth 1 --shallow-submodules -b ng-2026-11-05 \
     && git apply --ignore-space-change /tmp/client-name.patch /tmp/anisette.patch \
     && mkdir build && cd build && make -f ../Makefile -j2 \
     && test "$(grep -c 'ResetProvisioning(' AltServer_patched/AltServerApp.cpp)" = 0 \
+    && test "$(grep -Fc 'U("X-Apple-I-SRL-NO"), WideStringFromString(anisetteData->deviceSerialNumber())' \
+        AltSign_patched/AppleAPI+Authentication.cpp)" = 2 \
     && cp AltServer-* /AltServer
 
 COPY ingress.patch signin.patch /tmp/
