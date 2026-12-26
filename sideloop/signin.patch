@@ -1,0 +1,39 @@
+diff --git a/scripts/refresh.sh b/scripts/refresh.sh
+index 7fbd8e9..d2a2e53 100755
+--- a/scripts/refresh.sh
++++ b/scripts/refresh.sh
+@@ -283,4 +283,4 @@ set +e
+ if [[ -t 0 && -t 1 ]]; then
+-  timeout --foreground 2400 "$ALTSERVER_BIN" -u "$DEVICE_UDID" -a "$APPLE_ID" -p "$APPLE_PASSWORD" "$IPA_PATH"
+-  rc=$?
++  timeout --foreground 2400 "$ALTSERVER_BIN" -u "$DEVICE_UDID" -a "$APPLE_ID" -p "$APPLE_PASSWORD" "$IPA_PATH" 2>&1 | tee "$out"
++  rc=${PIPESTATUS[0]}
+ else
+@@ -293,10 +293,2 @@ set -e
+
+-if (( rc == 0 )) && stamp_success; then
+-  msg="refreshed, valid until $(fmt_epoch "$(cat "$EXPIRY")")"
+-  log "OK $msg"; record ok "$msg"
+-  prune_profiles
+-  heal_siblings
+-  exit 0
+-fi
+-
+ hint=""
+@@ -305,6 +297,15 @@ if grep -qE "$SIGNIN_ERROR" "$out"; then
+   hint="Apple refused the sign-in"
++  if grep -Fq 'AltServer.Localized (-20970)' "$out"; then
++    hint+=" (-20970): check the Apple ID and regular password before retrying"
++  fi
+   echo $(( $(read_signin_fails) + 1 )) > "$SIGNIN_FAILS"
++elif (( rc == 0 )) && stamp_success; then
++  msg="refreshed, valid until $(fmt_epoch "$(cat "$EXPIRY")")"
++  log "OK $msg"; record ok "$msg"
++  prune_profiles
++  heal_siblings
++  exit 0
+ elif (( rc == 0 )); then
+   rc=1
+-  hint="AltServer finished, but the app isn't on the device (did it lock or leave Wi-Fi mid-copy?)"
++  hint="No new provisioning profile confirmed. Check the signing output and device connection."
+ elif grep -qiE 'two.?factor code|verification code' "$out"; then

@@ -1,0 +1,43 @@
+"""Reproduce the web UI's interactive sign-in with no phone or Apple requests."""
+import os
+import pty
+import subprocess
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as tmp:
+    data = Path(tmp)
+    app = data / "apps/demo"
+    app.mkdir(parents=True)
+    (app / "meta.env").write_text("APP_NAME=Demo\nBUNDLE_ID=test.demo\n")
+    (app / "app.ipa").touch()
+    (data / "config.env").write_text("APPLE_ID=test@example.invalid\nAPPLE_PASSWORD=fake\n")
+    for name, body in {
+        "idevice_id": "echo phone",
+        "ideviceinfo": "exit 0",
+        "ideviceprovision": "exit 1",
+        "AltServer": "echo 'Error: com.rileytestut.AltServer.Localized (-20970).' >&2",
+    }.items():
+        tool = data / name
+        tool.write_text("#!/bin/sh\n" + body + "\n")
+        tool.chmod(0o700)
+
+    env = dict(os.environ, DATA_DIR=tmp, ALTSERVER_BIN=str(data / "AltServer"),
+               PATH=tmp + os.pathsep + os.environ["PATH"])
+    cmd = ["refresh.sh", "--app", "demo", "--device", "phone"]
+    state = data / "state"
+    state.mkdir()
+    (state / "signin_failures").write_text("2\n")
+    master, slave = pty.openpty()
+    try:
+        run = subprocess.run(cmd + ["--force"], env=env, stdin=slave, stdout=slave,
+                             stderr=slave, timeout=10)
+        output = os.read(master, 8192).decode()
+        assert run.returncode == 1 and "Apple refused the sign-in" in output, output
+        assert "-20970" in (state / "refresh.log").read_text()
+        assert (state / "signin_failures").read_text().strip() == "3"
+    finally:
+        os.close(slave)
+        os.close(master)
+    paused = subprocess.check_output(cmd, env=env, text=True, timeout=10)
+    assert "automatic runs are paused" in paused, paused

@@ -8,8 +8,8 @@ RUN git clone --recursive --depth 1 --shallow-submodules -b ng-2026-11-05 \
     && mkdir build && cd build && make -f ../Makefile -j2 \
     && cp AltServer-* /AltServer
 
-COPY ingress.patch /tmp/
-RUN cd /sideloop && git apply /tmp/ingress.patch
+COPY ingress.patch signin.patch /tmp/
+RUN cd /sideloop && git apply /tmp/ingress.patch /tmp/signin.patch
 
 FROM debian:trixie-slim
 ARG BUILD_VERSION

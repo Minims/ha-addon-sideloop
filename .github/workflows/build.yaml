@@ -35,6 +35,11 @@ jobs:
             -t "$image:$version" sideloop
           echo "IMAGE=$image:$version" >> "$GITHUB_ENV"
 
+      - name: Test Apple sign-in error handling offline
+        run: |
+          docker run --rm --network none -i --entrypoint python3 "$IMAGE" \
+            - < tests/signin.py
+
       - name: Test Ingress and persistence
         run: tests/ingress.sh "$IMAGE"
 

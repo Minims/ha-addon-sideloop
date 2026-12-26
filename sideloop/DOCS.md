@@ -13,7 +13,13 @@
 
 The Pi can use Ethernet. The phone must be unlocked and reachable during installation and renewal. Guest Wi-Fi, client isolation and VLANs that block multicast discovery can prevent detection.
 
-Check **Activity** for failures. If Apple rejects repeated sign-ins, Sideloop pauses automatic signing. Check the credentials and try **Sign** manually. The Home Assistant watchdog checks web availability only. It cannot confirm that a signature was renewed.
+Check **Activity** for failures. The Home Assistant watchdog checks web availability only. It cannot confirm that a signature was renewed.
+
+## Apple sign-in error `-20970`
+
+Stop signing and turn off automatic checks. Verify your Apple account at [account.apple.com](https://account.apple.com/). If the account is locked, follow [Apple’s recovery instructions](https://support.apple.com/en-us/102640). Once you have confirmed access, re-enter the email address and regular password in Sideloop, save and try **Sign** once for a single app. Re-enable automatic checks only after success.
+
+Sideloop pauses automatic signing after three detected Apple sign-in refusals across apps. Manual signing can still submit credentials. A successful refresh clears the refusal counter. The consecutive failures shown for an individual app include other kinds of failures too.
 
 ## Access and backups
 
