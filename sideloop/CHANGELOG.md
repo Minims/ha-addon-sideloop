@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- Use the [iLoader 2.4.7 fallback](https://github.com/nab138/isideload/commit/629759e29850991b7af3874f7d3ea26a006b0b4f) in the Apple sign-in and 2FA HTTP headers when Anisette supplies an empty serial or `0`. Keep any other supplied value.
+
 ## 0.1.4
 
 - Send the existing Anisette serial field as an HTTP header for Apple sign-in and two-factor authentication. This addresses a possible cause of `-29004` while keeping the saved identity.

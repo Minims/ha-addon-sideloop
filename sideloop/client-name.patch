@@ -1,11 +1,20 @@
 --- a/upstream_repo/AltSign/AppleAPI+Authentication.cpp
 +++ b/upstream_repo/AltSign/AppleAPI+Authentication.cpp
-@@ -936,2 +936,3 @@
+@@ -904,2 +904,8 @@
+ {
++	utility::string_t SerialHeader(const std::string& serial)
++	{
++		// Match iLoader 2.4.7 when Anisette v3 has no serial to report.
++		return WideStringFromString(serial.empty() || serial == "0" ? "C02000000000" : serial);
++	}
++
+     // Headers for GSA's two-factor endpoints, which identify the session by dsid and GsIdmsToken.
+@@ -936,2 +942,3 @@
              {L"X-Mme-Device-Id", WideStringFromString(anisetteData->deviceUniqueIdentifier()) },
-+			{L"X-Apple-I-SRL-NO", WideStringFromString(anisetteData->deviceSerialNumber()) },
++			{L"X-Apple-I-SRL-NO", SerialHeader(anisetteData->deviceSerialNumber()) },
              {L"X-Mme-Client-Info", WideStringFromString(anisetteData->deviceDescription()) },
-@@ -1441,2 +1442,4 @@
+@@ -1441,2 +1448,4 @@
          {L"Accept", L"*/*"},
 +		{L"X-Apple-Client-App-Name", L"Sideloop"},
-+		{L"X-Apple-I-SRL-NO", WideStringFromString(anisetteData->deviceSerialNumber())},
++		{L"X-Apple-I-SRL-NO", SerialHeader(anisetteData->deviceSerialNumber())},
          {L"User-Agent", WideStringFromString(GSAUserAgent())}

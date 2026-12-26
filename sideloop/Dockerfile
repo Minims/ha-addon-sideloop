@@ -11,7 +11,7 @@ RUN git clone --recursive --depth 1 --shallow-submodules -b ng-2026-11-05 \
     && git apply --ignore-space-change /tmp/client-name.patch /tmp/anisette.patch \
     && mkdir build && cd build && make -f ../Makefile -j2 \
     && test "$(grep -c 'ResetProvisioning(' AltServer_patched/AltServerApp.cpp)" = 0 \
-    && test "$(grep -Fc 'U("X-Apple-I-SRL-NO"), WideStringFromString(anisetteData->deviceSerialNumber())' \
+    && test "$(grep -Fc 'U("X-Apple-I-SRL-NO"), SerialHeader(anisetteData->deviceSerialNumber())' \
         AltSign_patched/AppleAPI+Authentication.cpp)" = 2 \
     && cp AltServer-* /AltServer
 
@@ -46,7 +46,8 @@ COPY ingress.conf /etc/nginx/conf.d/sideloop.conf
 COPY run.sh /usr/local/bin/
 RUN chmod 0755 /usr/local/bin/run.sh && nginx -t \
     && grep -aFq 'X-Apple-Client-App-Name' /usr/local/bin/AltServer \
-    && grep -aFq 'Sideloop' /usr/local/bin/AltServer
+    && grep -aFq 'Sideloop' /usr/local/bin/AltServer \
+    && grep -aFq 'C02000000000' /usr/local/bin/AltServer
 ENV XDG_CONFIG_HOME=/data/.config PYTHONPATH=/opt PYTHONUNBUFFERED=1
 WORKDIR /data
 CMD ["/usr/local/bin/run.sh"]
