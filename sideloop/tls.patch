@@ -1,0 +1,31 @@
+--- a/upstream_repo/AltSign/AppleAPI.cpp
++++ b/upstream_repo/AltSign/AppleAPI.cpp
+@@ -113,5 +113,5 @@
+ {
+     http_client_config config;
+-	config.set_validate_certificates(false);
++	config.set_validate_certificates(true);
+     // NOTE: this vendored cpprestsdk's http_client_config has no set_keep_alive();
+     // avoiding connection reuse for GSA requests is instead handled by gsaClient()
+@@ -1024,5 +1024,5 @@
+     // call is how we avoid connection reuse here.)
+     http_client_config config;
+-	config.set_validate_certificates(false);
++	config.set_validate_certificates(true);
+
+     return web::http::client::http_client(U("https://gsa.apple.com"), config);
+--- a/src/AnisetteV3.cpp
++++ b/src/AnisetteV3.cpp
+@@ -347,9 +347,10 @@
+
+     // Sends a provisioning request to Apple as the identity's device and returns the response plist, which
+-	// the caller frees. gsa.apple.com uses Apple's own CA, so like AltSign's GSA client this doesn't validate it.
++	// the caller frees.
+     plist_t AppleRequest(method httpMethod, const std::string& url, plist_t body, const ClientInfo& clientInfo, const State& state)
+     {
+         uri requestURI(url);
+-		auto client = MakeClient(requestURI.scheme() + "://" + requestURI.host() + (requestURI.is_port_default() ? "" : ":" + std::to_string(requestURI.port())), false);
++		if (requestURI.scheme() != "https") throw V3Error("Apple provisioning requires HTTPS.");
++		auto client = MakeClient(requestURI.scheme() + "://" + requestURI.host() + (requestURI.is_port_default() ? "" : ":" + std::to_string(requestURI.port())), true);
+
+         http_request request(httpMethod);

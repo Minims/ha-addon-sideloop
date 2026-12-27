@@ -1,43 +1,101 @@
 diff --git a/scripts/refresh.sh b/scripts/refresh.sh
-index 7fbd8e9..d2a2e53 100755
+index 7fbd8e9..858f7c1 100755
 --- a/scripts/refresh.sh
 +++ b/scripts/refresh.sh
-@@ -283,4 +283,4 @@ set +e
+@@ -75,4 +75,3 @@ export HOME="$DATA_DIR/.altserver"
+ mkdir -p "$STATE_DIR" "$APP_STATE" "$HOME"
+-# AltServer caches its signing certificate in ./AltServerData. Without that cache it revokes the
+-# certificate and makes a new one, and iOS then asks to trust the developer again.
++# AltServer needs ./AltServerData to reuse its certificate without revoking other signers.
+ cd "$DATA_DIR"
+@@ -283,4 +282,4 @@ set +e
  if [[ -t 0 && -t 1 ]]; then
 -  timeout --foreground 2400 "$ALTSERVER_BIN" -u "$DEVICE_UDID" -a "$APPLE_ID" -p "$APPLE_PASSWORD" "$IPA_PATH"
 -  rc=$?
 +  timeout --foreground 2400 "$ALTSERVER_BIN" -u "$DEVICE_UDID" -a "$APPLE_ID" -p "$APPLE_PASSWORD" "$IPA_PATH" 2>&1 | tee "$out"
 +  rc=${PIPESTATUS[0]}
  else
-@@ -293,10 +293,2 @@ set -e
+@@ -293,3 +292,21 @@ set -e
 
 -if (( rc == 0 )) && stamp_success; then
--  msg="refreshed, valid until $(fmt_epoch "$(cat "$EXPIRY")")"
--  log "OK $msg"; record ok "$msg"
--  prune_profiles
--  heal_siblings
--  exit 0
--fi
--
- hint=""
-@@ -305,6 +297,19 @@ if grep -qE "$SIGNIN_ERROR" "$out"; then
-   hint="Apple refused the sign-in"
++hint=""
++check_profiles=1
++if grep -Fq 'Error: com.rileytestut.AltServer.Installation (2).' "$out"; then
++  rc=1
++  check_profiles=0
++  hint="No matching private key. No certificate was revoked. Use the original signing tool or restore the matching Sideloop backup."
++elif grep -qE "$SIGNIN_ERROR" "$out"; then
++  check_profiles=0
++  (( rc )) || rc=1
++  hint="Apple refused the sign-in"
 +  if grep -Fq 'AltServer.Localized (-20970)' "$out"; then
 +    hint+=" (-20970): stop retries and check Apple account access; this can also be a client issue"
 +  elif grep -Fq 'AltServer.Localized (-29004)' "$out"; then
-+    hint="Apple rejected Anisette data (-29004). Stop retries and check the Anisette service."
++    hint="Apple rejected the sign-in environment (-29004). Stop retries and check Anisette."
 +  elif grep -Fq 'AltServer.Localized (-22421)' "$out"; then
 +    hint="Apple rejected Anisette data (-22421). Stop retries and check the Anisette service."
 +  fi
-   echo $(( $(read_signin_fails) + 1 )) > "$SIGNIN_FAILS"
++  echo $(( $(read_signin_fails) + 1 )) > "$SIGNIN_FAILS"
 +elif (( rc == 0 )) && stamp_success; then
-+  msg="refreshed, valid until $(fmt_epoch "$(cat "$EXPIRY")")"
-+  log "OK $msg"; record ok "$msg"
-+  prune_profiles
-+  heal_siblings
-+  exit 0
+   msg="refreshed, valid until $(fmt_epoch "$(cat "$EXPIRY")")"
+@@ -299,13 +316,6 @@ if (( rc == 0 )) && stamp_success; then
+   exit 0
+-fi
+-
+-hint=""
+-if grep -qE "$SIGNIN_ERROR" "$out"; then
+-  (( rc )) || rc=1
+-  hint="Apple refused the sign-in"
+-  echo $(( $(read_signin_fails) + 1 )) > "$SIGNIN_FAILS"
  elif (( rc == 0 )); then
    rc=1
 -  hint="AltServer finished, but the app isn't on the device (did it lock or leave Wi-Fi mid-copy?)"
+-elif grep -qiE 'two.?factor code|verification code' "$out"; then
 +  hint="No new provisioning profile confirmed. Check the signing output and device connection."
- elif grep -qiE 'two.?factor code|verification code' "$out"; then
++elif [[ ! -t 0 ]] && grep -Fxq 'Enter two factor code' "$out"; then
+   hint="Apple is asking for a 2FA code; sign it from the web UI once"
+@@ -317,3 +327,3 @@ log "FAIL AltServer exited $rc (consecutive failures: $n)${hint:+ - $hint}"
+ record fail "AltServer exited $rc${hint:+: $hint}"
+-heal_siblings
++if (( check_profiles )); then heal_siblings; fi
+ exit "$rc"
+diff --git a/sideloop/jobs.py b/sideloop/jobs.py
+index 89c2c06..f8fd75a 100644
+--- a/sideloop/jobs.py
++++ b/sideloop/jobs.py
+@@ -7,2 +7,3 @@ import signal
+ import subprocess
++import termios
+ import threading
+@@ -11,2 +12,3 @@ import time
+ from . import config
++from .log import log
+
+@@ -14,3 +16,2 @@ MASK = "••••••••"
+ ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
+-PROMPT = re.compile(r"two.?factor code|verification code|enter (the )?(2fa |verification )?code", re.I)
+ SECRET = re.compile(r"^(Data|Value) ?: |^X-(Apple|Mme|MMe)-|^(MachineID|One-Time Password|Local User ID|Device UDID|"
+@@ -70,6 +71,5 @@ class Job:
+                 self.lines.append(line.rstrip())
+-                if len(t) < 160 and PROMPT.search(t):
++                if t == "Enter two factor code" and self.fd is not None:
++                    log("AltServer requested a 2FA code")
+                     self.needs_input = True
+-            if len(self.partial) < 160 and PROMPT.search(self.partial):
+-                self.needs_input = True
+             self.lines = self.lines[-1500:]
+@@ -101,5 +101,5 @@ class Job:
+     def send(self, text):
+-        if self.fd is None:
+-            raise RuntimeError("this step doesn't take input")
+         with self.lock:
++            if self.fd is None or not self.needs_input:
++                raise RuntimeError("this step doesn't take input")
+             self.needs_input = False
+@@ -174,2 +174,6 @@ def run_pty(job, argv):
+         try:
++            # Keep the verification code out of the web job's terminal output.
++            attrs = termios.tcgetattr(0)
++            attrs[3] &= ~termios.ECHO
++            termios.tcsetattr(0, termios.TCSANOW, attrs)
+             os.execvp(argv[0], argv)

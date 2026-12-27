@@ -4,9 +4,13 @@
 
 Sideloop uses one Apple account for all apps. **Recheck** reads matching profiles from the device and can show an expiry from a different signing team. It does not confirm that Sideloop can renew the installed copy.
 
-Before signing, check which team installed the app and back up any data you need. AltServer includes the team ID in the app identifier. Switching teams can install a separate copy with separate data. Even with the original account, AltServer can revoke an existing development certificate if it lacks the corresponding private key. Other apps signed with that certificate may stop opening.
+Before signing, check which team installed the app and back up any data you need. AltServer includes the team ID in the app identifier. Switching teams can install a separate copy with separate data.
 
-To keep the existing setup, use the original tool and signing account for renewals. Keep automatic checks off in Sideloop until you have planned the switch.
+**No matching private key** means Sideloop cannot use the development certificate for this account. Signing in to the same account in Sideloadly does not transfer its key to the Pi. From 0.1.6, Sideloop stops if the team has certificates and none matches its local key. It never revokes a certificate to make room. Versions through 0.1.5 could revoke a certificate used by other apps.
+
+Use the original tool for apps it signed. If Sideloop originally signed them, restore a trusted Sideloop backup containing the matching key in `/data/AltServerData`. Keep that backup private. Before restoring, back up the current app data as well.
+
+Keep automatic checks off in Sideloop until you have planned the switch.
 
 ## First use
 
@@ -23,6 +27,8 @@ The Pi can use Ethernet. The phone must be unlocked and reachable during install
 
 Check **Activity** for failures. The Home Assistant watchdog checks web availability only. It cannot confirm that a signature was renewed.
 
+For a manual sign-in, the Home Assistant app log shows `AltServer requested a 2FA code` when AltServer asks for input. This records the prompt only. It cannot confirm delivery or acceptance of a code. Enter codes only in the verification form for a sign-in you started.
+
 ## Apple sign-in error `-20970`
 
 Apple can return this error even with the correct password. [SideInstaller reported a change on December 25](https://github.com/FrizzleM/SideInstaller/blob/main/CHANGELOG.md) affecting clients that omit their name. Version 0.1.2 identifies the client as Sideloop.
@@ -35,9 +41,9 @@ A pause message records a skipped check. It does not submit credentials again. *
 
 ## Anisette errors
 
-If you see `-29004` or `-22421`, stop manual retries and turn off automatic checks. Check **Activity** and the Anisette service status. A reachable service can still return data Apple rejects. An error alone does not mean that an installed app has expired.
+If you see `-29004` or `-22421`, stop manual retries and turn off automatic checks. Check **Activity** and the Anisette service status. Apple can reject the sign-in environment with `-29004` at the initial request, before password verification or 2FA, even if the Anisette service responds. A successful sign-in with another tool does not guarantee that Apple will accept this client.
 
-Before upgrading to 0.1.5, turn off **Settings → Re-signing → Automatic** in Sideloop. Install the update manually in Home Assistant. The first sign-in may ask for a new verification code. AltServer keeps the new state under `/data/.config/sideloop-v2/AltServer/anisette-v3` across restarts. The previous directory `/data/.config/AltServer/anisette-v3` remains available for rollback. The update keeps the sign-in pause and USB pairing records.
+Before upgrading, turn off **Settings → Re-signing → Automatic** in Sideloop. Install the update manually in Home Assistant. Upgrading from a version before 0.1.5 may require a new verification code. Version 0.1.6 uses the same Anisette state as 0.1.5 under `/data/.config/sideloop-v2/AltServer/anisette-v3`. The previous directory `/data/.config/AltServer/anisette-v3` remains available for rollback. The update keeps the sign-in pause and USB pairing records.
 
 ## Access and backups
 

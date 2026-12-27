@@ -1,0 +1,68 @@
+--- a/upstream_repo/AltServer/AltServerApp.cpp
++++ b/upstream_repo/AltServer/AltServerApp.cpp
+@@ -774,6 +774,4 @@
+             auto cachedCertificatePath = certificatesDirectoryPath.append(team->identifier() + ".p12");
+
+-			std::shared_ptr<Certificate> preferredCertificate = nullptr;
+-
+             for (auto& certificate : certificates)
+             {
+@@ -807,4 +805,6 @@
+                         auto cachedCertificate = std::make_shared<Certificate>(data, *certificate->machineIdentifier());
+
++						if (cachedCertificate->serialNumber() != certificate->serialNumber()) continue;
++
+                         // Manually set machineIdentifier so we can encrypt + embed certificate if needed.
+                         cachedCertificate->setMachineIdentifier(*certificate->machineIdentifier());
+@@ -820,29 +820,10 @@
+                     }
+                 }
+-
+-				preferredCertificate = certificate;
+-
+-				// Machine name starts with AltStore.
+-
+-				auto alertResult = MessageBox(NULL,
+-					L"Please use the same AltServer you previously used with this Apple ID, or else apps installed with other AltServers will stop working.\n\nAre you sure you want to continue?",
+-					L"Installing AltStore with Multiple AltServers Not Supported",
+-					MB_OKCANCEL);
+-
+-				if (alertResult == IDCANCEL)
+-				{
+-					throw InstallError(InstallErrorCode::Cancelled);
+-				}
+-
+-				break;
+             }
+
+-              if (certificates.size() != 0)
++              if (!certificates.empty())
+               {
+-                  auto certificate = (preferredCertificate != nullptr) ? preferredCertificate : certificates[0];
+-                  return AppleAPI::getInstance()->RevokeCertificate(certificate, team, session).then([this, team, session](bool success)
+-                                                                                            {
+-                                                                                                return this->FetchCertificate(team, session);
+-                                                                                            });
++                  // The Linux MessageBox shim confirms revocation without asking the user.
++                  throw InstallError(InstallErrorCode::MissingPrivateKey);
+               }
+               else
+--- a/upstream_repo/AltSign/Certificate.cpp
++++ b/upstream_repo/AltSign/Certificate.cpp
+@@ -190,9 +190,11 @@
+
+     // Extract key + certificate from .p12.
+-	EVP_PKEY* key;
+-	X509* certificate;
+-	PKCS12_parse(inputP12, password.c_str(), &key, &certificate, NULL);
+-
+-	if (key == nullptr || certificate == nullptr)
++	EVP_PKEY* key = nullptr;
++	X509* certificate = nullptr;
++	bool parsed = inputP12 && PKCS12_parse(inputP12, password.c_str(), &key, &certificate, NULL) == 1;
++	PKCS12_free(inputP12);
++	BIO_free(inputP12Buffer);
++
++	if (!parsed || key == nullptr || certificate == nullptr)
+     {
+         throw APIError(APIErrorCode::InvalidResponse);

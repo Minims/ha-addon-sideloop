@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.6
+
+- Keep existing development certificates intact. If none matches the key cached by Sideloop, stop signing.
+- Show the verification form only when AltServer requests a code. Log the prompt in the Home Assistant app log and prevent the terminal from echoing the code in job details.
+- Verify TLS certificates for Apple sign-in and Anisette provisioning using the pinned Apple root and system roots.
+- Report a missing signing key separately from Apple sign-in refusals. Skip profile checks after either failure.
+- This update keeps the current Anisette state and does not resolve Apple's `-29004` rejection.
+
 ## 0.1.5
 
 - Update manually. Disable automatic signing first. The first sign-in uses separate Anisette storage and may require a new verification code. The old state, pairing records and sign-in pause are preserved.
