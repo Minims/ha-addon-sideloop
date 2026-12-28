@@ -1,0 +1,54 @@
+diff --git a/sideloop/config.py b/sideloop/config.py
+index 3125279..159fd6c 100644
+--- a/sideloop/config.py
++++ b/sideloop/config.py
+@@ -1 +1,2 @@
++import json
+ import os
+@@ -17,2 +18,8 @@ PORT = int(os.environ.get("UI_PORT", "8080"))
+ ANISETTE = os.environ.get("ANISETTE_SERVER", "https://new.ani.sidestore.io")
++OPTIONS = DATA / "options.json"
++if OPTIONS.is_file():
++    host = json.loads(OPTIONS.read_text()).get("anisette_server", "new.ani.sidestore.io")
++    if host not in ("new.ani.sidestore.io", "ani.sidestore.io"):
++        raise ValueError("Unsupported Anisette server")
++    ANISETTE = "https://" + host
+ USB_MUX = "/var/run/usbmuxd"
+diff --git a/sideloop/devices.py b/sideloop/devices.py
+index e46c1b9..61b7566 100644
+--- a/sideloop/devices.py
++++ b/sideloop/devices.py
+@@ -1 +1,2 @@
++import json
+ import os
+@@ -85,4 +86,11 @@ def _anisette_up():
+     try:
+-        urllib.request.urlopen(ANISETTE, timeout=3).read(64)
+-        return True
++        # Check the same public metadata AltServer reads, without requesting device headers.
++        with urllib.request.urlopen(ANISETTE.rstrip("/") + "/v3/client_info", timeout=10) as response:
++            data = response.read(4097)
++            if response.status != 200 or len(data) > 4096:
++                return False
++        info = json.loads(data)
++        return isinstance(info, dict) and all(
++            isinstance(info.get(key), str) and info[key].strip() for key in ("client_info", "user_agent")
++        )
+     except Exception:
+@@ -106,4 +114,4 @@ class Health:
+         self.here = set()
+-        self.anisette = False
+-        self.muxer = False
++        self.anisette = None
++        self.muxer = None
+         self.scanning = False
+diff --git a/sideloop/index.html b/sideloop/index.html
+index 1c19cdd..4602135 100644
+--- a/sideloop/index.html
++++ b/sideloop/index.html
+@@ -319,3 +319,4 @@ function appsView() {
+   const issues = [];
+-  if (!S.services.anisette || !S.services.muxer) issues.push(["bad", !S.services.anisette ? "The Apple sign-in server can't be reached." : "The device connection service isn't running."]);
++  if (S.services.anisette === false) issues.push(["bad", "The Anisette v3 check failed. Sideloop will check again automatically."]);
++  if (S.services.muxer === false) issues.push(["bad", "The device connection service isn't running."]);
+   if (!c.auto_check) issues.push(["", "Automatic re-signing is off."]);

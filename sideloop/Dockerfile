@@ -13,13 +13,14 @@ RUN git clone --recursive --depth 1 --shallow-submodules -b ng-2026-11-05 \
     && mkdir build && cd build && make -f ../Makefile -j2 \
     && test "$(grep -c 'ResetProvisioning(' AltServer_patched/AltServerApp.cpp)" = 0 \
     && test "$(grep -c 'RevokeCertificate(' AltServer_patched/AltServerApp.cpp)" = 0 \
+    && test "$(grep -Fc 'AnisetteData::fallbackSerial' ../src/AnisetteV3.cpp)" = 2 \
     && test "$(grep -c 'set_validate_certificates(true)' AltSign_patched/AppleAPI.cpp)" = 2 \
     && test "$(grep -Fc 'U("X-Apple-I-SRL-NO"), SerialHeader(anisetteData->deviceSerialNumber())' \
         AltSign_patched/AppleAPI+Authentication.cpp)" = 2 \
     && cp AltServer-* /AltServer
 
-COPY ingress.patch signin.patch /tmp/
-RUN cd /sideloop && git apply /tmp/ingress.patch /tmp/signin.patch
+COPY ingress.patch signin.patch health.patch /tmp/
+RUN cd /sideloop && git apply /tmp/ingress.patch /tmp/signin.patch /tmp/health.patch
 
 FROM debian:trixie-slim
 ARG BUILD_VERSION
@@ -60,6 +61,6 @@ RUN chmod 0755 /usr/local/bin/run.sh && nginx -t \
     && grep -aFq 'Sideloop' /usr/local/bin/AltServer \
     && grep -aFq 'C02000000000' /usr/local/bin/AltServer
 # Keep the previous Anisette state available for rollback across the header change.
-ENV XDG_CONFIG_HOME=/data/.config/sideloop-v2 PYTHONPATH=/opt PYTHONUNBUFFERED=1
+ENV XDG_CONFIG_HOME=/data/.config/sideloop-v2 PYTHONPATH=/opt PYTHONUNBUFFERED=1 ALTSERVER_ANISETTE_PROTOCOL=v3
 WORKDIR /data
 CMD ["/usr/local/bin/run.sh"]

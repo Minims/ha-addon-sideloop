@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.7
+
+- Use the same client serial during Anisette v3 provisioning and Apple sign-in. This addresses a [reported cause of `-29004`](https://github.com/FrizzleM/SideInstaller/releases/tag/v2.7.3) for newly provisioned identities. Existing identities stay in place.
+- Choose between two SideStore servers in Home Assistant. The default stays `new.ani.sidestore.io`. Each server has separate state. Switching back restores the previous selection.
+- Check the selected server's v3 metadata with a 10-second timeout. The interface now reports an Anisette check failure separately from device connection issues. It waits for the first check before showing either warning.
+- Update manually with automatic signing off. The client now requires Anisette v3 so a temporary outage cannot switch it to the older protocol.
+
 ## 0.1.6
 
 - Keep existing development certificates intact. If none matches the key cached by Sideloop, stop signing.

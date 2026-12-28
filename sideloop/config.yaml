@@ -1,9 +1,10 @@
 ---
 name: Sideloop
-version: "0.1.6"
+version: "0.1.7"
 breaking_versions:
   - "0.1.5"
   - "0.1.6"
+  - "0.1.7"
 slug: sideloop
 description: Install and refresh signed iOS apps over Wi-Fi after USB pairing.
 url: https://github.com/Minims/ha-addon-sideloop
@@ -23,5 +24,7 @@ panel_icon: mdi:cellphone-arrow-down
 panel_admin: true
 watchdog: "http://[HOST]:19871/api/health"
 backup: cold
-options: {}
-schema: {}
+options:
+  anisette_server: new.ani.sidestore.io
+schema:
+  anisette_server: list(new.ani.sidestore.io|ani.sidestore.io)

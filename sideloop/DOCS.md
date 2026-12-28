@@ -43,14 +43,22 @@ A pause message records a skipped check. It does not submit credentials again. *
 
 If you see `-29004` or `-22421`, stop manual retries and turn off automatic checks. Check **Activity** and the Anisette service status. Apple can reject the sign-in environment with `-29004` at the initial request, before password verification or 2FA, even if the Anisette service responds. A successful sign-in with another tool does not guarantee that Apple will accept this client.
 
-Before upgrading, turn off **Settings → Re-signing → Automatic** in Sideloop. Install the update manually in Home Assistant. Upgrading from a version before 0.1.5 may require a new verification code. Version 0.1.6 uses the same Anisette state as 0.1.5 under `/data/.config/sideloop-v2/AltServer/anisette-v3`. The previous directory `/data/.config/AltServer/anisette-v3` remains available for rollback. The update keeps the sign-in pause and USB pairing records.
+Version 0.1.7 uses the same client serial at setup and sign-in. A previous setup can still produce the same refusal. Updating alone keeps its state. The Anisette warning means the selected provider's public `/v3/client_info` check failed. Sideloop checks again automatically without sending Apple credentials. A successful check confirms only that the provider returned usable metadata.
+
+### Choose an Anisette server
+
+1. Turn off **Settings → Re-signing → Automatic** in Sideloop. Install the update manually in Home Assistant.
+2. If your current sign-in works, keep the default `new.ani.sidestore.io`. To use a separate setup after a persistent refusal, open **Home Assistant → Settings → Apps → Sideloop → Configuration**, choose `ani.sidestore.io` under `anisette_server`, save and restart Sideloop.
+3. The first sign-in on an unused server prepares its own state and may ask for a verification code. Changing servers keeps the refusal counter, pairing records and signing keys. Keep automatic signing off until a manual renewal succeeds. Stop if Apple refuses the sign-in again.
+
+Both hosts are on [SideStore's server list](https://servers.sidestore.io/servers.json). AltServer keeps a separate file per host in `/data/.config/sideloop-v2/AltServer/anisette-v3`. Select the original host to return to its saved state. The pre-0.1.5 directory `/data/.config/AltServer/anisette-v3` remains available for rollback.
 
 ## Access and backups
 
 - Only Home Assistant Supervisor can reach the Ingress listener on TCP 19871. Keep TCP 19871 and local port 27015 free. Access is intended for administrators.
 - USB access covers the host's raw USB bus. Host networking enables device discovery. Leave protection mode enabled.
 - Sideloop stores the Apple password in plain text in `/data/config.env`. Pairing records, IPA files, session information and signing state also live under `/data`. Encrypt backups and restrict access to them. Never include these files in an issue report.
-- Signing uses Apple services and the [upstream default](https://github.com/filippofinke/sideloop#notes) public anisette service at `https://new.ani.sidestore.io`.
+- Signing uses Apple services and the selected public Anisette v3 provider.
 - Uploads are temporarily buffered on disk. Allow space for both the upload and the stored IPA. A proxy in front of Home Assistant may impose a lower upload limit.
 
 ## Verify the setup

@@ -2,6 +2,7 @@
 set -euo pipefail
 
 image=${1:?Pass the built ARM64 image}
+docker run --rm --network none -i --entrypoint python3 "$image" - < "$(dirname "$0")/health.py"
 net=$(docker network create --internal --subnet 172.30.32.0/23 "sideloop-test-$$")
 data=$(docker volume create)
 app="sideloop-test-$$"
@@ -33,6 +34,7 @@ start
 docker exec "$app" touch /var/lib/lockdown/test-pairing
 docker exec "$app" sh -ec '
     test "$XDG_CONFIG_HOME" = /data/.config/sideloop-v2
+    test "$ALTSERVER_ANISETTE_PROTOCOL" = v3
     mkdir -p /data/.config/AltServer/anisette-v3 "$XDG_CONFIG_HOME/AltServer/anisette-v3"
     echo old > /data/.config/AltServer/anisette-v3/test
     echo new > "$XDG_CONFIG_HOME/AltServer/anisette-v3/test"

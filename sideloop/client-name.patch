@@ -5,7 +5,7 @@
 +	utility::string_t SerialHeader(const std::string& serial)
 +	{
 +		// Match iLoader 2.4.7 when Anisette v3 has no serial to report.
-+		return WideStringFromString(serial.empty() || serial == "0" ? "C02000000000" : serial);
++		return WideStringFromString(serial.empty() || serial == "0" ? AnisetteData::fallbackSerial : serial);
 +	}
 +
      // Headers for GSA's two-factor endpoints, which identify the session by dsid and GsIdmsToken.
@@ -18,3 +18,20 @@
 +		{L"X-Apple-Client-App-Name", L"Sideloop"},
 +		{L"X-Apple-I-SRL-NO", SerialHeader(anisetteData->deviceSerialNumber())},
          {L"User-Agent", WideStringFromString(GSAUserAgent())}
+--- a/upstream_repo/AltSign/AnisetteData.h
++++ b/upstream_repo/AltSign/AnisetteData.h
+@@ -25,2 +25,3 @@
+ public:
++	static constexpr const char* fallbackSerial = "C02000000000";
+     AnisetteData();
+--- a/src/AnisetteV3.cpp
++++ b/src/AnisetteV3.cpp
+@@ -374,2 +374,3 @@
+             { "X-Apple-I-TimeZone", "UTC" },
++			{ "X-Apple-I-SRL-NO", AnisetteData::fallbackSerial },
+             { "X-Apple-Locale", "en_US" },
+@@ -714,3 +715,3 @@
+         DeviceID(state),
+-		"0",
++		AnisetteData::fallbackSerial,
+         clientInfo.clientInfo,
